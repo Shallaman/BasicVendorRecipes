@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Basic Vendor Recipes
+## Notes: Browse and buy profession recipes at the Horde and Alliance trade camps.
+## Version: 0.6.0
+
+Plans.lua
+BasicVendorRecipes.lua
