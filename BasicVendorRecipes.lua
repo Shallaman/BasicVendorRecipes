@@ -1,4 +1,12 @@
 local _, addon = ...
+local visuals = BasicSeriesVisuals
+if not (type(visuals) == "table" and visuals.version == 1
+        and type(visuals.Surface) == "function" and type(visuals.Tab) == "function"
+        and type(visuals.TabSelected) == "function" and type(visuals.Row) == "function"
+        and type(visuals.Header) == "function" and type(visuals.Item) == "function"
+        and type(visuals.ActionButton) == "function") then
+    visuals = nil
+end
 local CONFIRM_PURCHASE = "BASIC_VENDOR_RECIPES_CONFIRM_PURCHASE"
 local frame, browseTab, scroll, content, status, hideCheck, searchBox
 local rows, closed = {}, {}
@@ -208,11 +216,12 @@ local function render()
             row.main = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             row.main:SetJustifyH("LEFT")
             row.price = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            row.price:SetPoint("BOTTOMRIGHT", -61, 3)
+            row.price:SetPoint("BOTTOMRIGHT", visuals and -71 or -61, 3)
             row.price:SetWidth(115)
-            row.buy = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-            row.buy:SetSize(50, 22)
+            row.buy = CreateFrame("Button", nil, row, not visuals and "UIPanelButtonTemplate" or nil)
+            row.buy:SetSize(visuals and 60 or 50, 22)
             row.buy:SetPoint("RIGHT", -4, 0)
+            if visuals then visuals.ActionButton(row.buy) end
             row.buy:SetText(BUY or "Buy")
             row.buy:SetScript("OnClick", function()
                 buyRow(row.offer)
@@ -235,6 +244,7 @@ local function render()
                     render()
                 end
             end)
+            if visuals then visuals.Row(row) end
             rows[used] = row
         end
         row:ClearAllPoints()
@@ -250,10 +260,11 @@ local function render()
         row.buy:Hide()
         row.icon:Hide()
         row.main:ClearAllPoints()
-        row.main:SetPoint("LEFT", indent, 0)
+        row.main:SetPoint("LEFT", visuals and indent + 14 or indent, 0)
         row.main:SetPoint("RIGHT", row, "RIGHT", -5, 0)
         row.main:SetTextColor(1, .82, 0)
-        row.main:SetText(searching and text or (closed[key] and "+  " or "-  ") .. text)
+        row.main:SetText(visuals and text or (searching and text or (closed[key] and "+  " or "-  ") .. text))
+        if visuals then visuals.Header(row, indent == 6 and 1 or 2, closed[key], not searching) end
         row.price:SetText("")
         row.state:SetText("")
     end
@@ -273,11 +284,14 @@ local function render()
             row.main:SetTextColor(recipe.r, recipe.g, recipe.b)
             row.state:ClearAllPoints()
             row.state:SetPoint("BOTTOMLEFT", 63, 3)
+            row.state:SetPoint("RIGHT", row.price, "LEFT", -5, 0)
+            row.state:SetJustifyH("LEFT")
             row.state:SetTextColor(recipe.r, recipe.g, recipe.b)
             row.state:SetText(recipe.label)
             local level = recipe.level and recipe.level > 0 and ("Lv %d  "):format(recipe.level) or ""
             row.main:SetText(level .. recipe.name)
             row.price:SetText(recipe.price)
+            if visuals then visuals.Item(row, recipe.r, recipe.g, recipe.b) end
         end
     end
 
@@ -340,17 +354,24 @@ local function setBrowserShown(shown)
         PanelTemplates_DeselectTab(MerchantFrameTab1)
         PanelTemplates_DeselectTab(MerchantFrameTab2)
         PanelTemplates_SelectTab(browseTab)
+        if visuals then visuals.TabSelected(browseTab, true) end
         queueRefresh()
     else
         frame:Hide()
         restoreMerchantWidth()
         PanelTemplates_DeselectTab(browseTab)
+        if visuals then visuals.TabSelected(browseTab, false) end
         local stockTab = MerchantFrame.selectedTab == 2 and MerchantFrameTab2 or MerchantFrameTab1
         PanelTemplates_SelectTab(stockTab)
     end
 end
 
 local function createBrowser()
+    local hub = BasicSeriesSettings
+    if type(hub) == "table" and hub.version == 1 and type(hub.IsBasiclyEnabled) == "function"
+            and hub.IsBasiclyEnabled() == false then
+        visuals = nil
+    end
     -- The stock frame considers every selectedTab other than 1 to be Buyback.
     -- Keep the third tab's selection local and leave Blizzard's tab count alone.
     local template = MerchantFrame.FilterDropdown and "PanelTabButtonTemplate" or "CharacterFrameTabButtonTemplate"
@@ -359,6 +380,7 @@ local function createBrowser()
     browseTab:SetText("Browse Plans")
     PanelTemplates_TabResize(browseTab, 0)
     PanelTemplates_DeselectTab(browseTab)
+    if visuals then visuals.Tab(browseTab) end
 
     frame = CreateFrame("Frame", nil, MerchantFrame)
     frame:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT", 5, -25)
@@ -394,9 +416,12 @@ local function createBrowser()
 
     status = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     status:SetPoint("TOPRIGHT", -11, -9)
+    status:SetPoint("LEFT", hideLabel, "RIGHT", 12, 0)
+    status:SetJustifyH("RIGHT")
     local tip = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     tip:SetPoint("BOTTOMLEFT", 9, 10)
     tip:SetText("Hover a plan for its requirements.")
+    if visuals then visuals.Surface(frame, fill, searchBox, hideLabel, status, tip) end
 
     scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 6, -58)

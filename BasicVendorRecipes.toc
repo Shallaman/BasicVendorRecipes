@@ -1,7 +1,10 @@
 ## Interface: 16001
+## X-BasicSeries: 1
+## X-BasicSeries-Group: Professions
 ## Title: Basic Vendor Recipes
 ## Notes: Browse and buy profession recipes at the Horde and Alliance trade camps.
-## Version: 0.6.0
+## Version: 0.6.3
+## OptionalDeps: BasicSeriesVisuals, BasicSeriesSettings
 
 Plans.lua
 BasicVendorRecipes.lua

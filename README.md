@@ -8,7 +8,7 @@ Open **Browse Plans** in the merchant window. Browse by gear type and slot or se
 
 Download the addon from [CurseForge](https://www.curseforge.com/wow/addons/basic-vendor-recipes) or place a copy of this repository in `_forever_/Interface/AddOns/BasicVendorRecipes/`. The `BasicVendorRecipes.toc` file should be directly inside that folder. Restart WoW or reload the UI.
 
-Version 0.6.0 targets WoW Forever 1.60.1 (interface 16001). It requires no additional addons.
+Version 0.6.2 targets WoW Forever 1.60.1 (interface 16001). Install and enable Basic Series Visuals to use the Basicly theme in Browse Plans. The vendor addon also works on its own with the default appearance. If Basic Series Settings is installed, its account-wide Basicly preference takes effect after a UI reload.
 
 ## License
 
